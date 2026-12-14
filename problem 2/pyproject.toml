@@ -1,0 +1,89 @@
+[project]
+name = "hardwaregpt"
+version = "0.1.0"
+description = "Production-oriented, local-first AI hardware Q&A assistant for Linux."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+    "psutil>=6.0,<8.0",
+    "langgraph>=0.2,<1.0",
+    "langchain-core>=0.3,<1.0",
+    "langchain-google-genai>=2.0,<3.0",
+    "langchain-ollama>=0.2,<1.0",
+    "rich>=13.7,<15.0",
+    "prompt-toolkit>=3.0,<4.0",
+    "fastapi>=0.115,<1.0",
+    "uvicorn>=0.30,<1.0",
+    "streamlit>=1.40,<2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9.0",
+    "pytest-cov>=5.0,<7.0",
+    "ruff>=0.6,<1.0",
+    "mypy>=1.11,<2.0",
+    "httpx>=0.27,<1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+    "unit: Fast isolated unit tests using mocks/fixtures.",
+    "integration: Multi-component integration tests.",
+    "security: Security boundary, allow-list, and sanitization tests.",
+    "linux_host: Tests requiring a physical Linux host environment.",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit security checks
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "S101", # assert is standard in pytest
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106", "S108"]
+"tests/fixtures/**/*.py" = ["E501"]
+"scripts/*.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+exclude = ["^\\.venv/"]
+
+[[tool.mypy.overrides]]
+module = ["psutil"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

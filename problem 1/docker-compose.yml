@@ -1,0 +1,139 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: asama-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-asama}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-asama_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-asama}
+    ports:
+      - "5432:5432"
+    volumes:
+      - asama_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-asama} -d ${POSTGRES_DB:-asama}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: asama-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - asama_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-api
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-asama}:${POSTGRES_PASSWORD:-asama_dev_password}@postgres:5432/${POSTGRES_DB:-asama}
+      ASAMA_REDIS_URL: redis://redis:6379/0
+    command: ["uvicorn", "asama.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  outbox-publisher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-outbox-publisher
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-asama}:${POSTGRES_PASSWORD:-asama_dev_password}@postgres:5432/${POSTGRES_DB:-asama}
+      ASAMA_REDIS_URL: redis://redis:6379/0
+    command: ["python", "-m", "asama.workers.outbox_publisher"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  router-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-router-worker
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-asama}:${POSTGRES_PASSWORD:-asama_dev_password}@postgres:5432/${POSTGRES_DB:-asama}
+      ASAMA_REDIS_URL: redis://redis:6379/0
+    command: ["python", "-m", "asama.workers.routing_worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  webhook-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-webhook-worker
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-asama}:${POSTGRES_PASSWORD:-asama_dev_password}@postgres:5432/${POSTGRES_DB:-asama}
+      ASAMA_REDIS_URL: redis://redis:6379/0
+    command: ["python", "-m", "asama.workers.webhook_worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  feedback-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-feedback-worker
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-asama}:${POSTGRES_PASSWORD:-asama_dev_password}@postgres:5432/${POSTGRES_DB:-asama}
+      ASAMA_REDIS_URL: redis://redis:6379/0
+    command: ["python", "-m", "asama.workers.feedback_worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  agent-runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asama-agent-runtime
+    env_file:
+      - .env.example
+    environment:
+      ASAMA_PLATFORM_API_URL: http://api:8000
+    command: ["uvicorn", "asama.agent_runtime.server:app", "--host", "0.0.0.0", "--port", "8100"]
+    ports:
+      - "8100:8100"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  asama_pgdata:
+  asama_redisdata:

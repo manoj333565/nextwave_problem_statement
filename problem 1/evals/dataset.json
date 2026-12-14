@@ -1,0 +1,118 @@
+{
+  "companies": [
+    {
+      "name": "Swiggy",
+      "slug": "swiggy",
+      "industry": "food_delivery",
+      "handle": "swiggy-offers",
+      "summary": "Food delivery discounts, restaurant promotions, and festive campaigns",
+      "topics": ["delivery", "food", "diwali", "offers"],
+      "target_industries": ["fintech_payments", "banking"]
+    },
+    {
+      "name": "Flipkart",
+      "slug": "flipkart",
+      "industry": "ecommerce",
+      "handle": "flipkart-deals",
+      "summary": "Online marketplace sales, electronics festivals, and instant checkout offers",
+      "topics": ["ecommerce", "electronics", "diwali", "offers", "checkout"],
+      "target_industries": ["fintech_payments", "banking", "logistics"]
+    },
+    {
+      "name": "PhonePe",
+      "slug": "phonepe",
+      "industry": "fintech_payments",
+      "handle": "phonepe-upi",
+      "summary": "UPI payments, food delivery cashback, marketplace checkout offers",
+      "topics": ["upi", "cashback", "delivery", "diwali", "offers", "checkout"],
+      "target_industries": ["food_delivery", "ecommerce", "retail"]
+    },
+    {
+      "name": "HDFC Bank",
+      "slug": "hdfc-bank",
+      "industry": "banking",
+      "handle": "hdfc-cards",
+      "summary": "Credit card instant discounts on food delivery, ecommerce, and Diwali deals",
+      "topics": ["cards", "cashback", "delivery", "diwali", "offers", "electronics"],
+      "target_industries": ["food_delivery", "ecommerce", "retail"]
+    },
+    {
+      "name": "Delhivery",
+      "slug": "delhivery",
+      "industry": "logistics",
+      "handle": "delhivery-express",
+      "summary": "Ecommerce parcel fulfillment, warehouse capacity, and express last-mile shipping",
+      "topics": ["logistics", "shipping", "fulfillment", "ecommerce", "warehouse"],
+      "target_industries": ["ecommerce", "retail"]
+    },
+    {
+      "name": "Bajaj Auto",
+      "slug": "bajaj-auto",
+      "industry": "automotive",
+      "handle": "bajaj-dealers",
+      "summary": "Two-wheeler motorcycle manufacturing, dealer inventory, vehicle servicing",
+      "topics": ["automotive", "motorcycles", "dealers", "servicing"],
+      "target_industries": ["automotive"]
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "slug": "apollo-pharmacy",
+      "industry": "healthcare",
+      "handle": "apollo-health",
+      "summary": "Diagnostic lab packages, pharmacy fulfillment, corporate wellness plans",
+      "topics": ["healthcare", "pharmacy", "wellness", "diagnostics"],
+      "target_industries": ["healthcare"]
+    },
+    {
+      "name": "Razorpay",
+      "slug": "razorpay",
+      "industry": "fintech_payments",
+      "handle": "razorpay-pg",
+      "summary": "Payment gateway, UPI checkout conversion, card EMI partnerships for merchants",
+      "topics": ["upi", "payments", "checkout", "ecommerce", "emi"],
+      "target_industries": ["ecommerce", "food_delivery", "saas"]
+    }
+  ],
+  "posts": [
+    {
+      "id": "p1",
+      "author_handle": "swiggy-offers",
+      "title": "Diwali Delivery Offer",
+      "content": "5% off all deliveries on Diwali.",
+      "post_type": "offer",
+      "topics": ["diwali", "delivery", "offers"],
+      "target_industries": ["fintech_payments", "banking"],
+      "expected_recipients": ["phonepe-upi", "hdfc-cards"]
+    },
+    {
+      "id": "p2",
+      "author_handle": "flipkart-deals",
+      "title": "Big Diwali Electronics Sale",
+      "content": "Massive Diwali electronics sale with instant bank checkout and express shipping demand.",
+      "post_type": "announcement",
+      "topics": ["diwali", "ecommerce", "electronics", "checkout"],
+      "target_industries": ["fintech_payments", "banking", "logistics"],
+      "expected_recipients": ["phonepe-upi", "hdfc-cards", "delhivery-express", "razorpay-pg"]
+    },
+    {
+      "id": "p3",
+      "author_handle": "bajaj-dealers",
+      "title": "Motorcycle Fleet Maintenance",
+      "content": "New regional spare parts hub for two-wheeler motorcycle dealers.",
+      "post_type": "market_update",
+      "topics": ["automotive", "motorcycles", "dealers"],
+      "target_industries": ["automotive"],
+      "expected_recipients": []
+    },
+    {
+      "id": "p4",
+      "author_handle": "delhivery-express",
+      "title": "Festive Warehouse Surge Capacity",
+      "content": "20% additional express parcel fulfillment capacity for ecommerce brands.",
+      "post_type": "partnership_request",
+      "topics": ["logistics", "ecommerce", "fulfillment"],
+      "target_industries": ["ecommerce"],
+      "expected_recipients": ["flipkart-deals"]
+    }
+  ]
+}
